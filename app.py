@@ -48,6 +48,12 @@ from xml.sax.saxutils import escape
 
 
 APP_TITLE = "AI-Powered Question Paper Generator"
+
+# Pre-filled institute details for quick testing. Users can edit or clear them.
+DEFAULT_INSTITUTE_NAME = "PakAngels Institute of Artificial Intelligence"
+DEFAULT_ADDRESS = "F-6/4, Islamabad, Pakistan"
+DEFAULT_PHONE = "051-1234567"
+DEFAULT_EMAIL = "pakangels@gmail.com"
 DEFAULT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 
@@ -895,15 +901,16 @@ def run_gradio():
                     elem_classes="sec")
         with gr.Row():
             with gr.Column(scale=3):
-                inst_name = gr.Textbox(label="Institute name", placeholder="e.g. Greenfield Public School")
-                inst_address = gr.Textbox(label="Address", placeholder="Street, city, country")
+                inst_name = gr.Textbox(label="Institute name", value=DEFAULT_INSTITUTE_NAME, placeholder="e.g. Greenfield Public School")
+                inst_address = gr.Textbox(label="Address", value=DEFAULT_ADDRESS, placeholder="Street, city, country")
                 with gr.Row():
-                    inst_phone = gr.Textbox(label="Phone", placeholder="e.g. 051-1234567")
-                    inst_email = gr.Textbox(label="Email", placeholder="e.g. info@school.edu")
+                    inst_phone = gr.Textbox(label="Phone", value=DEFAULT_PHONE, placeholder="e.g. 051-1234567")
+                    inst_email = gr.Textbox(label="Email", value=DEFAULT_EMAIL, placeholder="e.g. info@school.edu")
             with gr.Column(scale=2):
                 logo_img = gr.Image(label="Institute logo (optional)", type="filepath",
                                     sources=["upload"], height=210)
-        letterhead = gr.HTML(letterhead_html(institute_profile()))
+        letterhead = gr.HTML(letterhead_html(institute_profile(
+            DEFAULT_INSTITUTE_NAME, DEFAULT_ADDRESS, DEFAULT_PHONE, DEFAULT_EMAIL)))
 
         def refresh_letterhead(n, a, p, e, logo):
             try:
@@ -937,12 +944,12 @@ def run_gradio():
             mcq_m = gr.Number(label="Marks per MCQ", value=1, minimum=0)
         with gr.Row():
             short_n = gr.Number(label="Section B: Number of short questions", value=7, precision=0, minimum=0)
-            short_c = gr.Number(label="Compulsory short questions", value=6, precision=0, minimum=0, maximum=7)
-            short_m = gr.Number(label="Marks per short question", value=2, minimum=0)
+            short_c = gr.Number(label="Compulsory short questions", value=5, precision=0, minimum=0, maximum=7)
+            short_m = gr.Number(label="Marks per short question", value=4, minimum=0)
         with gr.Row():
             long_n = gr.Number(label="Section C: Number of long questions", value=4, precision=0, minimum=0)
-            long_c = gr.Number(label="Compulsory long questions", value=3, precision=0, minimum=0, maximum=4)
-            long_m = gr.Number(label="Marks per long question", value=5, minimum=0)
+            long_c = gr.Number(label="Compulsory long questions", value=2, precision=0, minimum=0, maximum=4)
+            long_m = gr.Number(label="Marks per long question", value=10, minimum=0)
 
         def cap(n, c):
             """Keep 'compulsory' within the section's total question count."""
@@ -1008,12 +1015,14 @@ def streamlit_login() -> bool:
     div[data-testid="stForm"] button:hover {{background:#1b6685;}}
     .login-foot {{text-align:center;color:#7d8c99;font-size:.78rem;margin-top:16px;}}
     </style>
-    <div class="login-brand">
-      <img src="{_logo_uri()}" alt="App logo" width="72">
-      <h1>{APP_TITLE}</h1>
-      <p>Create print-ready exam papers from your course material</p>
-    </div>
     """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="login-brand">'
+        f'<img src="{_logo_uri()}" alt="App logo" width="72">'
+        f'<h1>{APP_TITLE}</h1>'
+        '<p>Create print-ready exam papers from your course material</p>'
+        '</div>',
+        unsafe_allow_html=True)
 
     _, mid, _ = st.columns([1, 1.15, 1])
     with mid:
@@ -1086,13 +1095,14 @@ def run_streamlit():
     st.set_page_config(page_title=APP_TITLE, page_icon="🧠", layout="wide")
     if not streamlit_login():
         st.stop()
-    st.markdown(STREAMLIT_CSS + f"""
-    <div class="pa-hero">
-      <img src="{_logo_uri()}" alt="App logo">
-      <div><h1>{APP_TITLE}</h1>
-      <p>Turn your course material into a print-ready exam paper with your institute's own letterhead.</p></div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(STREAMLIT_CSS, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="pa-hero">'
+        f'<img src="{_logo_uri()}" alt="App logo">'
+        f'<div><h1>{APP_TITLE}</h1>'
+        "<p>Turn your course material into a print-ready exam paper with your institute's own letterhead.</p></div>"
+        '</div>',
+        unsafe_allow_html=True)
 
     with st.sidebar:
         if st.button("Sign out", use_container_width=True):
@@ -1109,13 +1119,13 @@ def run_streamlit():
         _section("Institute details", "These appear in the header of every page of the question paper.")
         left, right = st.columns([3, 2], gap="large")
         with left:
-            inst_name = st.text_input("Institute name", placeholder="e.g. Greenfield Public School")
-            inst_address = st.text_input("Address", placeholder="Street, city, country")
+            inst_name = st.text_input("Institute name", value=DEFAULT_INSTITUTE_NAME, placeholder="e.g. Greenfield Public School")
+            inst_address = st.text_input("Address", value=DEFAULT_ADDRESS, placeholder="Street, city, country")
             p1, p2 = st.columns(2)
             with p1:
-                inst_phone = st.text_input("Phone", placeholder="e.g. 051-1234567")
+                inst_phone = st.text_input("Phone", value=DEFAULT_PHONE, placeholder="e.g. 051-1234567")
             with p2:
-                inst_email = st.text_input("Email", placeholder="e.g. info@school.edu")
+                inst_email = st.text_input("Email", value=DEFAULT_EMAIL, placeholder="e.g. info@school.edu")
         with right:
             logo_up = st.file_uploader("Institute logo (optional)", type=["png", "jpg", "jpeg", "webp"],
                                        help="A square or wide image under 5 MB works best. Without a logo, "
@@ -1164,16 +1174,16 @@ def run_streamlit():
             st.markdown('<div class="sec-label">Section B: Short questions</div>', unsafe_allow_html=True)
             short_n = st.number_input("Number of short questions", min_value=0, value=7, step=1)
             short_c = st.number_input("Compulsory short questions", min_value=0, max_value=int(short_n),
-                                      value=min(6, int(short_n)), step=1,
+                                      value=min(5, int(short_n)), step=1,
                                       help="Cannot exceed the number of short questions.")
-            short_m = st.number_input("Marks per short question", min_value=0.0, value=2.0, step=0.5)
+            short_m = st.number_input("Marks per short question", min_value=0.0, value=4.0, step=0.5)
         with c3:
             st.markdown('<div class="sec-label">Section C: Long questions</div>', unsafe_allow_html=True)
             long_n = st.number_input("Number of long questions", min_value=0, value=4, step=1)
             long_c = st.number_input("Compulsory long questions", min_value=0, max_value=int(long_n),
-                                     value=min(3, int(long_n)), step=1,
+                                     value=min(2, int(long_n)), step=1,
                                      help="Cannot exceed the number of long questions.")
-            long_m = st.number_input("Marks per long question", min_value=0.0, value=5.0, step=0.5)
+            long_m = st.number_input("Marks per long question", min_value=0.0, value=10.0, step=0.5)
 
         total = mcq_c*mcq_m + short_c*short_m + long_c*long_m
         m1, m2, m3 = st.columns(3)
